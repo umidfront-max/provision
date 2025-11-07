@@ -1,1 +1,16 @@
 @import "tailwindcss";
+
+/* Bu yerda siz rang tokenlarida o‘zgartirish qilasiz */
+@theme {
+  /* Sariq rang tarmog‘i uchun tokenlarni override qilamiz */
+  --color-yellow-50: #C2F657;
+  --color-yellow-100: #C2F657;
+  --color-yellow-200: #C2F657;
+  --color-yellow-300: #C2F657;
+  --color-yellow-400: #C2F657;
+  --color-yellow-500: #C2F657;
+  --color-yellow-600: #C2F657;
+  --color-yellow-700: #C2F657;
+  --color-yellow-800: #C2F657;
+  --color-yellow: #C2F657;
+}

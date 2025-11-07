@@ -8,15 +8,19 @@ import tailwindcss from '@tailwindcss/vite'
 
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [
-    vue(),
-    vueJsx(),
-    vueDevTools(),
-    tailwindcss(),
-  ],
-  resolve: {
-    alias: {
-      '@': fileURLToPath(new URL('./src', import.meta.url))
-    },
-  },
+   plugins: [
+      vue(),
+      vueJsx(),
+      vueDevTools(),
+      tailwindcss(),
+   ],
+   server: {
+      host: 'localhost',  // yoki '0.0.0.0' ham bo'lishi mumkin
+      port: 555,          // port raqami
+   },
+   resolve: {
+      alias: {
+         '@': fileURLToPath(new URL('./src', import.meta.url))
+      },
+   },
 })
