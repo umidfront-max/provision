@@ -1,39 +1,60 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref, computed } from 'vue'
 import { message } from 'ant-design-vue'
+import useAuth from '@/services/login'
+import router from '@/router'
+
+const authPinia = useAuth()
 
 const username = ref('')
 const password = ref('')
-const agree = ref(false)
+const isUsernameFocused = ref(false)
+const isPasswordFocused = ref(false)
 
-// Validatsiya regexlari
-const usernameRegex = /^\+?\d{10,15}$/
+// Validatsiya xatolari
+const errors = ref({
+  username: '',
+  password: '',
+})
 
-const login = () => {
-  if (!username.value || !usernameRegex.test(username.value)) {
-    message.error('Введите корректный номер телефона')
-    return
-  }
+// Label joylashuvi
+const usernameLabelClass = computed(() => {
+  if (isUsernameFocused.value || username.value)
+    return 'top-1 text-green-400 text-sm'
+  return 'top-4 text-gray-400 text-base'
+})
+const passwordLabelClass = computed(() => {
+  if (isPasswordFocused.value || password.value)
+    return 'top-1 text-green-400 text-sm'
+  return 'top-4 text-gray-400 text-base'
+})
+
+const login = async () => {
+  errors.value.username = ''
+  errors.value.password = ''
+
+  if (!username.value) {
+    errors.value.username = 'Введите номер телефона'
+  } 
 
   if (!password.value) {
-    message.error('Введите пароль')
+    errors.value.password = 'Введите пароль'
+  }
+
+  // Agar xatolar bo‘lsa chiqish
+  if (errors.value.username || errors.value.password) {
+    message.error('Исправьте ошибки в форме')
     return
   }
 
-  if (!agree.value) {
-    message.error('Вы должны согласиться с условиями соглашения')
-    return
+  try {
+    await authPinia.login({ username: username.value, password: password.value }, () => {
+      router.push('/')
+    })
+    message.success('Успешный вход!')
+  } catch {
+    message.error('Ошибка при входе')
   }
-
-  // Login logic
-  console.log('Phone:', username.value)
-  console.log('Password:', password.value)
-
-  message.success('Успешный вход!')
-}
-
-async function submit() {
-   
 }
 </script>
 
@@ -42,50 +63,84 @@ async function submit() {
     <div class="w-full max-w-md bg-white p-8 rounded-xl shadow-lg">
       <!-- Logo -->
       <div class="flex flex-col items-center mb-6">
-        <img src="@/assets/img/logo.svg" alt="" />
+        <img src="@/assets/img/logo.svg" alt="logo" />
       </div>
-      <p class="text-2xl !mb-8 text-left border-b-2 border-black/10 pb-3">Вход в AvtoTok</p>
+
+      <p class="text-2xl mb-8 text-left border-b-2 border-black/10 pb-3">
+        Вход в AvtoTok
+      </p>
+
       <!-- Form -->
       <form @submit.prevent="login" class="space-y-6">
-        <!-- Phone Input -->
+        <!-- Username -->
         <div class="relative w-full">
           <input
             id="username"
             type="text"
             v-model="username"
             placeholder=" "
-            class="peer w-full border border-gray-300 rounded-md p-4 pt-6 text-gray-900 focus:outline-none focus:border-green-400"
+            class="peer w-full border rounded-md p-4 pt-6 text-gray-900 focus:outline-none transition-all"
+            :class="[
+              errors.username
+                ? 'border-red-500 focus:border-red-500'
+                : 'border-gray-300 focus:border-green-400',
+            ]"
+            @focus="isUsernameFocused = true"
+            @blur="isUsernameFocused = false"
           />
           <label
             for="username"
-            class="absolute cursor-auto left-4 top-4 text-gray-400 text-sm transition-all peer-placeholder-shown:top-4 peer-placeholder-shown:text-gray-400 peer-placeholder-shown:text-base peer-focus:top-1 peer-focus:text-green-400 peer-focus:text-sm"
+            class="absolute left-4 transition-all cursor-auto"
+            :class="usernameLabelClass"
           >
             Номер телефона
           </label>
+
+          <!-- Xato xabari -->
+          <transition name="fade">
+            <p v-if="errors.username" class="text-red-500 text-sm mt-1 pl-1">
+              {{ errors.username }}
+            </p>
+          </transition>
         </div>
 
-        <!-- Password Input -->
+        <!-- Password -->
         <div class="relative w-full">
           <input
             id="password"
             type="password"
             v-model="password"
             placeholder=" "
-            class="peer w-full border border-gray-300 rounded-md p-4 pt-6 text-gray-900 focus:outline-none focus:border-green-400"
+            class="peer w-full border rounded-md p-4 pt-6 text-gray-900 focus:outline-none transition-all"
+            :class="[
+              errors.password
+                ? 'border-red-500 focus:border-red-500'
+                : 'border-gray-300 focus:border-green-400',
+            ]"
+            @focus="isPasswordFocused = true"
+            @blur="isPasswordFocused = false"
           />
           <label
             for="password"
-            class="absolute cursor-auto left-4 top-4 text-gray-400 text-sm transition-all peer-placeholder-shown:top-4 peer-placeholder-shown:text-gray-400 peer-placeholder-shown:text-base peer-focus:top-1 peer-focus:text-green-400 peer-focus:text-sm"
+            class="absolute left-4 transition-all cursor-auto"
+            :class="passwordLabelClass"
           >
             Пароль
           </label>
+
+          <!-- Xato xabari -->
+          <transition name="fade">
+            <p v-if="errors.password" class="text-red-500 text-sm mt-1 pl-1">
+              {{ errors.password }}
+            </p>
+          </transition>
         </div>
+
         <div class="flex justify-between flex-col gap-4 text-sm">
           <a href="#" class="text-blue-500 hover:underline">Забыли пароль?</a>
         </div>
 
         <a-button
-         @click="submit"
           type="primary"
           size="large"
           html-type="submit"
@@ -99,5 +154,15 @@ async function submit() {
 </template>
 
 <style scoped>
-/* Floating label transition handled by Tailwind peer classes */
+label {
+  transition: all 0.2s ease;
+}
+.fade-enter-active,
+.fade-leave-active {
+  transition: opacity 0.2s;
+}
+.fade-enter-from,
+.fade-leave-to {
+  opacity: 0;
+}
 </style>

@@ -18,6 +18,12 @@ const router = createRouter({
                component: () => import('../pages/TransactionsPage.vue'),
             },
             {
+               path: '/stations',
+               name: 'stations',
+               meta: { title: 'Stansiya' },
+               component: () => import('../pages/Stansiya.vue'),
+            },
+            {
                path: '/statistics',
                name: 'statistics',
                meta: { title: 'Statistika' },

@@ -1,15 +1,14 @@
 import axios from 'axios'
 import { notification } from "ant-design-vue";
 
-import { _profil } from './auth'; 
+import { _token } from './auth';
 const instance = axios.create({
    baseURL: `${import.meta.env.VITE_BASE_URL}/`
 })
 
 export const api = ({ url, open = false, ...props }) => {
 
-   let token = _profil.value.token
-      ? _profil.value.token
+   let token = _token.value ? _token.value
       : null
    if (token) token = `Bearer ${token}`
    if (!open) {

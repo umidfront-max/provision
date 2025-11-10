@@ -44,6 +44,10 @@ function handleMenuClick({ key }: { key: string }) {
           <template #icon><BarChartOutlined /></template>
           Statistika
         </a-menu-item>
+        <a-menu-item key="/stations">
+          <template #icon><BarChartOutlined /></template>
+          Stansiya
+        </a-menu-item>
       </a-menu>
     </a-layout-sider>
 
@@ -66,7 +70,8 @@ function handleMenuClick({ key }: { key: string }) {
   white-space: nowrap;
   overflow: hidden;
 }
-.ant-layout-sider-trigger, .ant-layout-sider-trigger {
+.ant-layout-sider-trigger,
+.ant-layout-sider-trigger {
   background: #1890ff !important;
 }
 </style>
