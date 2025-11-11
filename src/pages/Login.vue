@@ -19,13 +19,11 @@ const errors = ref({
 
 // Label joylashuvi
 const usernameLabelClass = computed(() => {
-  if (isUsernameFocused.value || username.value)
-    return 'top-1 text-green-400 text-sm'
+  if (isUsernameFocused.value || username.value) return 'top-1 text-green-400 text-sm'
   return 'top-4 text-gray-400 text-base'
 })
 const passwordLabelClass = computed(() => {
-  if (isPasswordFocused.value || password.value)
-    return 'top-1 text-green-400 text-sm'
+  if (isPasswordFocused.value || password.value) return 'top-1 text-green-400 text-sm'
   return 'top-4 text-gray-400 text-base'
 })
 
@@ -35,7 +33,7 @@ const login = async () => {
 
   if (!username.value) {
     errors.value.username = 'Введите номер телефона'
-  } 
+  }
 
   if (!password.value) {
     errors.value.password = 'Введите пароль'
@@ -48,10 +46,10 @@ const login = async () => {
   }
 
   try {
-    await authPinia.login({ username: username.value, password: password.value }, () => {
+    authPinia.login({ username: username.value, password: password.value }, () => {
+      message.success('Успешный вход!')
       router.push('/')
     })
-    message.success('Успешный вход!')
   } catch {
     message.error('Ошибка при входе')
   }
@@ -66,9 +64,7 @@ const login = async () => {
         <img src="@/assets/img/logo.svg" alt="logo" />
       </div>
 
-      <p class="text-2xl mb-8 text-left border-b-2 border-black/10 pb-3">
-        Вход в AvtoTok
-      </p>
+      <p class="text-2xl mb-8 text-left border-b-2 border-black/10 pb-3">Вход в AvtoTok</p>
 
       <!-- Form -->
       <form @submit.prevent="login" class="space-y-6">

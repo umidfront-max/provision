@@ -31,8 +31,9 @@ function handleMenuClick({ key }: { key: string }) {
     <!-- 📚 Sidebar -->
     <a-layout-sider v-model:collapsed="collapsed" collapsible theme="light" width="220">
       <div class="logo text-center py-4 text-lg font-bold transition-all duration-300">
-        💰
-        <span v-if="!collapsed" class="ml-1">MyFinance</span>
+        <img v-if="collapsed" class="h-10 pl-4" src="@/assets/img/logo1.svg" alt="" />
+        <img v-else class="h-10 pl-4" src="@/assets/img/logo.svg" alt="" />
+
       </div>
 
       <a-menu mode="inline" :selectedKeys="selectedKeys" @click="handleMenuClick">
@@ -66,12 +67,30 @@ function handleMenuClick({ key }: { key: string }) {
 
 <style>
 .logo {
-  color: #1890ff;
+  color: #c2f657;
   white-space: nowrap;
   overflow: hidden;
 }
 .ant-layout-sider-trigger,
 .ant-layout-sider-trigger {
-  background: #1890ff !important;
+  background: #c2f657 !important;
+}
+/* 🌈 Tanlangan menyu elementi */
+.ant-menu-light .ant-menu-item-selected {
+  background-color: #c2f657 !important;
+  color: #000 !important;
+  font-weight: 600;
+}
+
+/* Hover effekti */
+.ant-menu-light .ant-menu-item:hover {
+  background-color: rgba(194, 246, 87, 0.2) !important;
+  color: #000 !important;
+}
+
+/* Sidebar pastki trigger tugmasi */
+.ant-layout-sider-trigger {
+  background: #c2f657 !important;
+  color: #000 !important;
 }
 </style>

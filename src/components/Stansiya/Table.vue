@@ -1,68 +1,98 @@
 <template>
   <div>
-    <StansiyaModal ref="transactionRef" />
-
-    <a-card title="Tranzaksiyalar ro‘yxati">
+    <Modal ref="stationsRef" />
+    <a-card title="Zaryad stansiyalari ro‘yxati">
       <div class="flex justify-between mb-3">
-        <div class="filters">
-          <a-select
-            v-model:value="filterType"
-            placeholder="Turi bo‘yicha"
-            style="width: 200px"
-            allowClear
-            @change="filterLoad"
-          >
-            <a-select-option value="income">Daromad</a-select-option>
-            <a-select-option value="expense">Xarajat</a-select-option>
-          </a-select>
-
-          <a-input
-            v-model:value="search"
-            placeholder="Kategoriya yoki izoh bo‘yicha qidirish"
-            style="width: 280px; margin-left: 10px"
-            allowClear
-            @input="debounceSearch"
-          />
-        </div>
-
-        <a-button type="primary" @click="transactionRef.isOpen()">
-          ➕ Tranzaksiya qo‘shish
-        </a-button>
+        <a-input
+          v-model:value="search"
+          placeholder="Turi yoki manzil bo‘yicha qidirish"
+          style="width: 280px"
+          allowClear
+          @input="debounceSearch"
+        />
       </div>
+
       <a-table
         :data-source="stationsPinia.stations"
         :columns="columns"
         bordered
         size="middle"
         :pagination="{ pageSize: 10 }"
+        row-key="id"
         class="mt-3"
+        :scroll="{ x: 1000 }"
       >
+        <!-- Custom hujayralar -->
         <template #bodyCell="{ column, record }">
-          <template v-if="column.dataIndex === 'type'">
-            <a-tag :color="record.type === 'income' ? 'green' : 'red'">
-              {{ record.type === 'income' ? 'Daromad' : 'Xarajat' }}
+          <!-- Stansiya turi -->
+          <template v-if="column.dataIndex === 'chargingStationType'">
+            <a-tag
+              :color="
+                record.chargingStationType === 'DC'
+                  ? 'blue'
+                  : record.chargingStationType === 'AC'
+                    ? 'green'
+                    : 'red'
+              "
+            >
+              {{ record.chargingStationType }}
             </a-tag>
           </template>
 
-          <template v-else-if="column.dataIndex === 'date'">
-            {{ formatDate_UTIL(record.date) }}
+          <!-- Koordinatalar -->
+          <template v-else-if="column.dataIndex === 'coordinates'">
+            <span v-if="record.latitude && record.longitude">
+              {{ record.latitude }}, {{ record.longitude }}
+            </span>
+            <span v-else class="text-gray-400 italic">Koordinata yo‘q</span>
           </template>
 
-          <template v-else-if="column.dataIndex === 'amount'">
-            {{ record.amount?.toLocaleString() }}
+          <!-- Narx -->
+          <template v-else-if="column.dataIndex === 'price'">
+            <span>
+              <b>{{ record.pricePerKWhActual?.toLocaleString() }}</b>
+              <span class="text-gray-500"> so‘m/kWh</span>
+              <template
+                v-if="
+                  record.pricePerKWhOriginal &&
+                  record.pricePerKWhOriginal !== record.pricePerKWhActual
+                "
+              >
+                <br />
+                <del class="text-gray-400">{{ record.pricePerKWhOriginal?.toLocaleString() }}</del>
+              </template>
+            </span>
           </template>
 
+          <!-- Konnektorlar -->
+          <template v-else-if="column.dataIndex === 'connectors'">
+            <div v-if="record.connectors?.length">
+              <div
+                v-for="(conn, idx) in record.connectors"
+                :key="idx"
+                class="flex items-center gap-2"
+              >
+                <a-tag color="purple">{{ conn.connectorType || '—' }}</a-tag>
+                <a-tag
+                  :color="
+                    conn.status === 'Available'
+                      ? 'green'
+                      : conn.status === 'Charging'
+                        ? 'blue'
+                        : 'orange'
+                  "
+                >
+                  {{ conn.status }}
+                </a-tag>
+              </div>
+            </div>
+            <span v-else class="text-gray-400 italic">Konnektor yo‘q</span>
+          </template>
+
+          <!-- Amallar -->
           <template v-else-if="column.dataIndex === 'actions'">
             <a-space>
-              <a-button size="small" @click="transactionRef.isOpen(record)"> Tahrirlash </a-button>
-              <a-popconfirm
-                title="O‘chirishni tasdiqlaysizmi?"
-                ok-text="Ha"
-                cancel-text="Yo‘q"
-                @confirm="remove(record.id)"
-              >
-                <a-button danger size="small">O‘chirish</a-button>
-              </a-popconfirm>
+              <a-button size="small" @click="stationsRef.openModal(record)">Tahrirlash</a-button>
             </a-space>
           </template>
         </template>
@@ -72,19 +102,13 @@
 </template>
 
 <script setup lang="ts">
-import { ref, watch } from 'vue'
-import StansiyaModal from './Modal.vue'
-import { _transactionList } from '@/services/transactionService'
+import { ref } from 'vue'
 import { notification } from 'ant-design-vue'
-import { formatDate_UTIL } from '@/utils/formatDate'
 import useStations from '@/services/stations'
-
+import Modal from './Modal.vue'
 const stationsPinia = useStations()
-
-const filterType = ref<string>('')
 const search = ref('')
-
-const transactionRef = ref()
+const stationsRef = ref()
 
 const columns = [
   {
@@ -93,23 +117,52 @@ const columns = [
     key: 'index',
     customRender: ({ index }: any) => index + 1,
   },
-  { title: 'Summa', dataIndex: 'amount', key: 'amount', sorter: (a, b) => a.amount - b.amount },
   {
-    title: 'Kategoriya',
-    dataIndex: 'category',
-    key: 'category',
-    sorter: (a, b) => a.type.localeCompare(b.category),
+    title: 'Manzil',
+    dataIndex: 'address',
+    key: 'address',
+    width: 200,
   },
 
-  { title: 'Turi', dataIndex: 'type', key: 'type' },
-  { title: 'Izoh', dataIndex: 'comment', key: 'comment' },
-  { title: 'Sana', dataIndex: 'date', key: 'date' },
-  { title: 'Amallar', dataIndex: 'actions', key: 'actions' },
+  {
+    title: 'O‘rni (Landmark)',
+    dataIndex: 'landmark',
+    key: 'landmark',
+  },
+  {
+    title: 'Turi',
+    dataIndex: 'chargingStationType',
+    key: 'chargingStationType',
+  },
+  {
+    title: 'Quvvati (kW)',
+    dataIndex: 'power',
+    key: 'power',
+  },
+  {
+    title: 'Narx (so‘m/kWh)',
+    dataIndex: 'price',
+    key: 'price',
+  },
+  {
+    title: 'Konnektorlar',
+    dataIndex: 'connectors',
+    key: 'connectors',
+  },
+  {
+    title: 'Koordinatalar',
+    dataIndex: 'coordinates',
+    key: 'coordinates',
+  },
+  {
+    title: 'Amallar',
+    dataIndex: 'actions',
+    key: 'actions',
+  },
 ]
 
-function filterLoad() {
-  const type = filterType.value?.toLowerCase() || ''
-  const term = search.value?.toLowerCase() || ''
+// Ma’lumotlarni yuklash
+function loadData() {
   stationsPinia.getStations()
 }
 
@@ -117,35 +170,37 @@ let searchTimeout: any
 function debounceSearch() {
   clearTimeout(searchTimeout)
   searchTimeout = setTimeout(() => {
-    filterLoad()
-  }, 300)
+    stationsPinia.getStations(search.value)
+  }, 400)
 }
 
-function remove(id: number) {
-  _transactionList.value = _transactionList.value.filter((el) => el.id !== id)
-  notification.success({
-    message: 'Tranzaksiya o‘chirildi',
+function editStation(record: any) {
+  notification.info({
+    message: 'Tahrirlash',
+    description: `Stansiya ID: ${record.id}`,
   })
-  filterLoad()
 }
 
-watch(
-  _transactionList,
-  () => {
-    filterLoad()
-  },
-  {
-    deep: true,
-  },
-)
+loadData()
 </script>
 
 <style scoped>
-.filters {
-  display: flex;
-  align-items: center;
-}
 .mt-3 {
   margin-top: 10px;
+}
+.text-gray-400 {
+  color: #9ca3af;
+}
+.text-gray-500 {
+  color: #6b7280;
+}
+.flex {
+  display: flex;
+}
+.items-center {
+  align-items: center;
+}
+.gap-2 {
+  gap: 8px;
 }
 </style>

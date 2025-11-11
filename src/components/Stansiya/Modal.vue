@@ -1,132 +1,162 @@
 <script setup lang="ts">
 import { ref, reactive, nextTick } from 'vue'
-import { _transactionList } from '@/services/transactionService'
 import { notification, Form } from 'ant-design-vue'
-
-interface Transaction {
-  id: number
-  date: string
-  type: 'income' | 'expense' | ''
-  category: string
-  amount: number | null
-  comment: string
+import useStations from '@/services/stations'
+const stationsPinia = useStations()
+interface Station {
+  id?: number
+  latitude: number
+  longitude: number
+  address: string
+  landmark: string
+  power: number
+  countOfConnector: number
+  pricePerKWhOriginal: number
+  pricePerKWhActual: number
+  taxRate: number
+  chargingStationType: string
 }
 
-const isAddModal = ref(false)
-const modelRef = reactive<Transaction>({
-  id: 0,
-  date: '',
-  type: '',
-  category: '',
-  amount: null,
-  comment: '',
+const isModalOpen = ref(false)
+
+const modelRef = reactive<Station>({
+  latitude: 0,
+  longitude: 0,
+  address: '',
+  landmark: '',
+  power: 0,
+  countOfConnector: 0,
+  pricePerKWhOriginal: 0,
+  pricePerKWhActual: 0,
+  taxRate: 0,
+  chargingStationType: 'NOT_LAUNCHED',
 })
 
 const rulesRef = reactive({
-  date: [{ required: true, message: 'Sana tanlanishi shart!' }],
-  type: [{ required: true, message: 'Turi tanlanishi kerak!' }],
-  category: [{ required: true, message: 'Kategoriya kiritilishi kerak!' }],
-  amount: [
-    { required: true, message: 'Summani kiriting!' },
-    { type: 'number', min: 1, message: 'Summasi 0 dan katta bo‘lishi kerak!' },
+  latitude: [{ required: true, message: 'Kenglik kiritilishi kerak!' }],
+  longitude: [{ required: true, message: 'Uzunlik kiritilishi kerak!' }],
+  address: [{ required: true, message: 'Manzil kiritilishi shart!' }],
+  power: [
+    { required: true, type: 'number', min: 1, message: 'Quvvat 0 dan katta bo‘lishi kerak!' },
   ],
+  countOfConnector: [{ required: true, type: 'number', min: 1, message: 'Konnektor soni kerak!' }],
+  pricePerKWhOriginal: [
+    { required: true, type: 'number', min: 1, message: 'Asl narxni kiriting!' },
+  ],
+  pricePerKWhActual: [
+    { required: true, type: 'number', min: 1, message: 'Amaldagi narxni kiriting!' },
+  ],
+  taxRate: [{ required: true, type: 'number', message: 'Soliq stavkasini kiriting!' }],
 })
 
 const { validate, validateInfos, resetFields } = Form.useForm(modelRef, rulesRef)
 
-function isOpen(item?: Transaction) {
-  isAddModal.value = true
+// Simulyatsiya qilingan ro‘yxat (asosan test uchun)
+const stations = ref<Station[]>([])
+
+function openModal(item?: Station) {
+  isModalOpen.value = true
   if (item) Object.assign(modelRef, item)
   else resetForm()
 }
 
-async function addTransaction() {
+async function submitStation() {
   try {
     await validate()
 
     if (modelRef.id) {
-      _transactionList.value = _transactionList.value.map((el: Transaction) =>
-        el.id === modelRef.id ? { ...modelRef } : el,
-      )
-      notification.success({ message: 'Tranzaksiya tahrirlandi ✅' })
+      // tahrirlash
+      stationsPinia.updateStations(modelRef)
+      notification.success({ message: 'Stansiya tahrirlandi ✅' })
     } else {
-      _transactionList.value.unshift({ ...modelRef, id: +new Date() })
-      await nextTick()
-      notification.success({ message: 'Yangi tranzaksiya qo‘shildi ✅' })
+      // yangi qo‘shish
+      stations.value.unshift({ ...modelRef, id: +new Date() })
+      notification.success({ message: 'Yangi stansiya qo‘shildi ✅' })
     }
 
     resetForm()
-    isAddModal.value = false
-  } catch (error) {
-    console.warn('❌ Validatsiya xato:', error)
+    isModalOpen.value = false
+  } catch (err) {
+    console.warn('❌ Validatsiya xato:', err)
   }
 }
 
 function resetForm() {
   resetFields()
-  modelRef.id = 0
+  Object.assign(modelRef, {
+    id: 0,
+    latitude: 0,
+    longitude: 0,
+    address: '',
+    landmark: '',
+    power: 0,
+    countOfConnector: 0,
+    pricePerKWhOriginal: 0,
+    pricePerKWhActual: 0,
+    taxRate: 0,
+    chargingStationType: 'NOT_LAUNCHED',
+  })
 }
 
-defineExpose({ isOpen })
+defineExpose({ openModal })
 </script>
 
 <template>
-  <div>
-    <a-modal
-      v-model:open="isAddModal"
-      :title="modelRef.id ? 'Tranzaksiyani tahrirlash' : 'Tranzaksiya qo‘shish'"
-      @ok="addTransaction"
-      :ok-text="modelRef.id ? 'Tahrirlash' : 'Qo‘shish'"
-      cancel-text="Bekor qilish"
-    >
-      <a-form layout="vertical" :model="modelRef">
-        <div class="grid grid-cols-2 gap-4">
-          <a-form-item label="Sana" v-bind="validateInfos.date">
-            <a-date-picker
-              v-model:value="modelRef.date"
-              valueFormat="YYYY-MM-DD"
-              style="width: 100%"
-              placeholder="Sana tanlang"
-            />
-          </a-form-item>
-
-          <a-form-item label="Turi" v-bind="validateInfos.type">
-            <a-select v-model:value="modelRef.type" placeholder="Daromad yoki xarajat">
-              <a-select-option value="income">Daromad</a-select-option>
-              <a-select-option value="expense">Xarajat</a-select-option>
-            </a-select>
-          </a-form-item>
-
-          <a-form-item label="Kategoriya" v-bind="validateInfos.category">
-            <a-input
-              v-model:value="modelRef.category"
-              placeholder="Masalan: ish haqi, oziq-ovqat..."
-            />
-          </a-form-item>
-
-          <a-form-item label="Summa" v-bind="validateInfos.amount">
-            <a-input-number
-              v-model:value="modelRef.amount"
-              style="width: 100%"
-              placeholder="Masalan: 250000"
-              :min="1"
-              :step="1000"
-              :formatter="(value) => `${value}`.replace(/\D/g, '')"
-              :parser="(value) => Number(value?.replace(/[^\d]/g, '') || 0)"
-            />
-          </a-form-item>
-        </div>
-
-        <a-form-item label="Izoh">
-          <a-textarea
-            v-model:value="modelRef.comment"
-            rows="3"
-            placeholder="Qo‘shimcha ma’lumot (ixtiyoriy)"
-          />
+  <a-modal
+    v-model:open="isModalOpen"
+    :title="modelRef.id ? 'Stansiyani tahrirlash' : 'Yangi stansiya qo‘shish'"
+    :ok-text="modelRef.id ? 'Tahrirlash' : 'Qo‘shish'"
+    cancel-text="Bekor qilish"
+    @ok="submitStation"
+  >
+    <a-form layout="vertical" :model="modelRef">
+      <div class="grid grid-cols-2 gap-4">
+        <a-form-item label="Kenglik (latitude)" v-bind="validateInfos.latitude">
+          <a-input-number v-model:value="modelRef.latitude" style="width: 100%" />
         </a-form-item>
-      </a-form>
-    </a-modal>
-  </div>
+
+        <a-form-item label="Uzunlik (longitude)" v-bind="validateInfos.longitude">
+          <a-input-number v-model:value="modelRef.longitude" style="width: 100%" />
+        </a-form-item>
+
+        <a-form-item label="Manzil" v-bind="validateInfos.address">
+          <a-input v-model:value="modelRef.address" placeholder="Masalan: Toshkent, Chilonzor..." />
+        </a-form-item>
+
+        <a-form-item label="Landmark">
+          <a-input v-model:value="modelRef.landmark" placeholder="Masalan: Yaqin oraliq ob’ekt" />
+        </a-form-item>
+
+        <a-form-item label="Quvvat (kW)" v-bind="validateInfos.power">
+          <a-input-number v-model:value="modelRef.power" style="width: 100%" :min="0" />
+        </a-form-item>
+
+        <a-form-item label="Konnektorlar soni" v-bind="validateInfos.countOfConnector">
+          <a-input-number v-model:value="modelRef.countOfConnector" style="width: 100%" :min="1" />
+        </a-form-item>
+
+        <a-form-item label="Asl narx (so‘m/kWh)" v-bind="validateInfos.pricePerKWhOriginal">
+          <a-input-number v-model:value="modelRef.pricePerKWhOriginal" style="width: 100%" />
+        </a-form-item>
+
+        <a-form-item label="Amaldagi narx (so‘m/kWh)" v-bind="validateInfos.pricePerKWhActual">
+          <a-input-number v-model:value="modelRef.pricePerKWhActual" style="width: 100%" />
+        </a-form-item>
+
+        <a-form-item label="Soliq stavkasi (%)" v-bind="validateInfos.taxRate">
+          <a-input-number v-model:value="modelRef.taxRate" style="width: 100%" />
+        </a-form-item>
+
+        <a-form-item label="Stansiya turi">
+          <a-select v-model:value="modelRef.chargingStationType" placeholder="Tanlang">
+            <a-select-option value="NOT_LAUNCHED">Ishga tushmagan</a-select-option>
+            <a-select-option value="LAUNCHED">Ishga tushgan</a-select-option>
+            <a-select-option value="MAINTENANCE">Ta’mirda</a-select-option>
+          </a-select>
+        </a-form-item>
+      </div>
+    </a-form>
+  </a-modal>
 </template>
 
 <style scoped>
