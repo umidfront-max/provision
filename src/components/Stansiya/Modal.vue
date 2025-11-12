@@ -1,14 +1,15 @@
 <script setup lang="ts">
-import { ref, reactive, nextTick } from 'vue'
+import { ref, reactive } from 'vue'
 import { notification, Form } from 'ant-design-vue'
 import useStations from '@/services/stations'
+import useLocations from '@/services/locations'
 const stationsPinia = useStations()
+const locationsPinia = useLocations()
+
 interface Station {
   id?: number
-  latitude: number
-  longitude: number
-  address: string
-  landmark: string
+  locationId: string
+  status: string
   power: number
   countOfConnector: number
   pricePerKWhOriginal: number
@@ -20,11 +21,9 @@ interface Station {
 const isModalOpen = ref(false)
 
 const modelRef = reactive<Station>({
-  latitude: 0,
-  longitude: 0,
-  address: '',
-  landmark: '',
+  locationId: '',
   power: 0,
+  status: '',
   countOfConnector: 0,
   pricePerKWhOriginal: 0,
   pricePerKWhActual: 0,
@@ -33,9 +32,6 @@ const modelRef = reactive<Station>({
 })
 
 const rulesRef = reactive({
-  latitude: [{ required: true, message: 'Kenglik kiritilishi kerak!' }],
-  longitude: [{ required: true, message: 'Uzunlik kiritilishi kerak!' }],
-  address: [{ required: true, message: 'Manzil kiritilishi shart!' }],
   power: [
     { required: true, type: 'number', min: 1, message: 'Quvvat 0 dan katta bo‘lishi kerak!' },
   ],
@@ -56,6 +52,7 @@ const stations = ref<Station[]>([])
 
 function openModal(item?: Station) {
   isModalOpen.value = true
+  locationsPinia.getLocations('', 0, 100)
   if (item) Object.assign(modelRef, item)
   else resetForm()
 }
@@ -85,10 +82,7 @@ function resetForm() {
   resetFields()
   Object.assign(modelRef, {
     id: 0,
-    latitude: 0,
-    longitude: 0,
-    address: '',
-    landmark: '',
+    locationId: '',
     power: 0,
     countOfConnector: 0,
     pricePerKWhOriginal: 0,
@@ -109,22 +103,18 @@ defineExpose({ openModal })
     cancel-text="Bekor qilish"
     @ok="submitStation"
   >
-    <a-form layout="vertical" :model="modelRef">
+    <a-form layout="vertical" :model="modelRef"
+      >
       <div class="grid grid-cols-2 gap-4">
-        <a-form-item label="Kenglik (latitude)" v-bind="validateInfos.latitude">
-          <a-input-number v-model:value="modelRef.latitude" style="width: 100%" />
-        </a-form-item>
-
-        <a-form-item label="Uzunlik (longitude)" v-bind="validateInfos.longitude">
-          <a-input-number v-model:value="modelRef.longitude" style="width: 100%" />
-        </a-form-item>
-
-        <a-form-item label="Manzil" v-bind="validateInfos.address">
-          <a-input v-model:value="modelRef.address" placeholder="Masalan: Toshkent, Chilonzor..." />
-        </a-form-item>
-
-        <a-form-item label="Landmark">
-          <a-input v-model:value="modelRef.landmark" placeholder="Masalan: Yaqin oraliq ob’ekt" />
+        <a-form-item label="Lokatsiya">
+          <a-select v-model:value="modelRef.locationId" placeholder="Tanlang">
+            <a-select-option
+              v-for="item in locationsPinia.locations"
+              :key="item.id"
+              :value="item.id"
+              >{{ item.address + ' ' + item.landmark }}</a-select-option
+            >
+          </a-select>
         </a-form-item>
 
         <a-form-item label="Quvvat (kW)" v-bind="validateInfos.power">
@@ -148,10 +138,13 @@ defineExpose({ openModal })
         </a-form-item>
 
         <a-form-item label="Stansiya turi">
-          <a-select v-model:value="modelRef.chargingStationType" placeholder="Tanlang">
-            <a-select-option value="NOT_LAUNCHED">Ishga tushmagan</a-select-option>
-            <a-select-option value="LAUNCHED">Ishga tushgan</a-select-option>
-            <a-select-option value="MAINTENANCE">Ta’mirda</a-select-option>
+          <a-select v-model:value="modelRef.status" placeholder="Tanlang">
+            <a-select-option
+              v-for="item in stationsPinia.statuses"
+              :key="item.name"
+              :value="item.name"
+              >{{ item.uz }}</a-select-option
+            >
           </a-select>
         </a-form-item>
       </div>

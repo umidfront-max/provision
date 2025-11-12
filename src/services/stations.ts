@@ -5,15 +5,27 @@ import { notification } from 'ant-design-vue'
 const useStations = defineStore('stations', {
    state: () => ({
       stations: [] as any[],
+      statuses: [] as any[],
       total: 0
    }),
    actions: {
-      async getStations(query = '') {
+      async getStationsStatuses() {
+         try {
+            const { data } = await api({
+               url: '/api/v1/charging-stations/public/statuses',
+               method: 'GET',
+            })
+            this.statuses = data.map((el) => { return { ...el, value: el.name } })
+         } catch (error: any) {
+            console.log(error);
+         }
+      },
+      async getStations(query = '', page = 0, size = 10) {
          try {
             const { data } = await api({
                url: 'api/v1/charging-stations/admin/search',
                method: 'GET',
-               params: { query, sort: 'address' }
+               params: { query, page, size }
             })
             this.stations = data.content || []
             this.total = data.totalElements

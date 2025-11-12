@@ -28,12 +28,10 @@ function handleMenuClick({ key }: { key: string }) {
 
 <template>
   <a-layout class="min-h-screen">
-    <!-- 📚 Sidebar -->
     <a-layout-sider v-model:collapsed="collapsed" collapsible theme="light" width="220">
       <div class="logo text-center py-4 text-lg font-bold transition-all duration-300">
         <img v-if="collapsed" class="h-10 pl-4" src="@/assets/img/logo1.svg" alt="" />
         <img v-else class="h-10 pl-4" src="@/assets/img/logo.svg" alt="" />
-
       </div>
 
       <a-menu mode="inline" :selectedKeys="selectedKeys" @click="handleMenuClick">
@@ -49,12 +47,15 @@ function handleMenuClick({ key }: { key: string }) {
           <template #icon><BarChartOutlined /></template>
           Stansiya
         </a-menu-item>
+        <a-menu-item key="/locations">
+          <template #icon><BarChartOutlined /></template>
+          Lokatsiya
+        </a-menu-item>
       </a-menu>
     </a-layout-sider>
 
-    <!-- 📊 Asosiy kontent -->
     <a-layout>
-      <a-layout-header class="!bg-[#e6f4ff] shadow-sm flex items-center justify-between px-6">
+      <a-layout-header class="bg-[#e6f4ff]! shadow-sm flex items-center justify-between px-6">
         <h2 class="text-lg font-semibold">{{ pageTitle }}</h2>
       </a-layout-header>
 
