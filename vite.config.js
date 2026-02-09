@@ -15,7 +15,7 @@ export default defineConfig({
       tailwindcss(),
    ],
    server: {
-      host: 'localhost',  // yoki '0.0.0.0' ham bo'lishi mumkin
+      host: true,  // yoki '0.0.0.0' ham bo'lishi mumkin
       port: 555,          // port raqami
    },
    resolve: {

@@ -8,28 +8,15 @@ const isModalOpen = ref(false)
 
 interface Location {
   id?: string
-  latitude: number
-  longitude: number
-  address: string
-  landmark: string
-  lessor: string
+  name: string
 }
 
 const modelRef = reactive<Location>({
-  id: '',
-  latitude: 0,
-  longitude: 0,
-  address: '',
-  landmark: '',
-  lessor: '',
+  name: '',
 })
 
 const rulesRef = reactive({
-  latitude: [{ required: true, message: 'Kenglik kiritilishi kerak!' }],
-  longitude: [{ required: true, message: 'Uzunlik kiritilishi kerak!' }],
-  address: [{ required: true, message: 'Manzil kiritilishi shart!' }],
-  landmark: [{ required: true, message: 'Landmark kiritilishi shart!' }],
-  lessor: [{ required: true, message: 'Lessorni tanlang!' }],
+  name: [{ required: true, message: 'Manzil kiritilishi shart!' }],
 })
 
 const { validate, validateInfos, resetFields } = Form.useForm(modelRef, rulesRef)
@@ -44,11 +31,7 @@ function resetForm() {
   resetFields()
   Object.assign(modelRef, {
     id: '',
-    latitude: 0,
-    longitude: 0,
-    address: '',
-    landmark: '',
-    lessor: '',
+    name: '',
   })
 }
 
@@ -86,25 +69,9 @@ defineExpose({ openModal })
     @ok="submitLocation"
   >
     <a-form layout="vertical" :model="modelRef">
-      <div class="grid grid-cols-2 gap-4">
-        <a-form-item label="Kenglik (latitude)" v-bind="validateInfos.latitude">
-          <a-input-number v-model:value="modelRef.latitude" style="width: 100%" />
-        </a-form-item>
-
-        <a-form-item label="Uzunlik (longitude)" v-bind="validateInfos.longitude">
-          <a-input-number v-model:value="modelRef.longitude" style="width: 100%" />
-        </a-form-item>
-
+      <div>
         <a-form-item label="Manzil" v-bind="validateInfos.address">
-          <a-input v-model:value="modelRef.address" placeholder="Masalan: Toshkent, Chilonzor..." />
-        </a-form-item>
-
-        <a-form-item label="Landmark" v-bind="validateInfos.landmark">
-          <a-input v-model:value="modelRef.landmark" placeholder="Masalan: Yaqin oraliq ob’ekt" />
-        </a-form-item>
-
-        <a-form-item label="Lessor" v-bind="validateInfos.lessor">
-          <a-input v-model:value="modelRef.lessor" placeholder="Masalan: A, B, C..." />
+          <a-input v-model:value="modelRef.name" placeholder="Masalan: Toshkent, Chilonzor..." />
         </a-form-item>
       </div>
     </a-form>

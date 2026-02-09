@@ -20,30 +20,7 @@ const columns = [
     key: 'index',
     customRender: ({ index }: any) => index + 1 + (currentPage.value - 1) * pageSize.value,
   },
-  { title: 'Manzil', dataIndex: 'address', key: 'address', width: 200 },
-  { title: 'O‘rni (Landmark)', dataIndex: 'landmark', key: 'landmark' },
-  { title: 'Ijaraga beruvchi', dataIndex: 'lessor', key: 'lessor' },
-  {
-    title: 'Koordinatalar',
-    dataIndex: 'coordinates',
-    key: 'coordinates',
-    customRender: ({ record }: any) =>
-      record.latitude && record.longitude
-        ? `${record.latitude}, ${record.longitude}`
-        : 'Koordinata yo‘q',
-  },
-  {
-    title: 'Stansiyalar soni',
-    dataIndex: 'stationCount',
-    key: 'status',
-    customRender: ({ record }: any) => record.stationCount || 0,
-  },
-  {
-    title: 'Quvvati (kW)',
-    dataIndex: 'stationPowerInfo',
-    key: 'power',
-    customRender: ({ record }: any) => record.stationPowerInfo || '—',
-  },
+  { title: 'name', dataIndex: 'name', key: 'name', width: 200 },
 
   { title: 'Amallar', dataIndex: 'actions', key: 'actions' },
 ]

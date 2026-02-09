@@ -47,7 +47,7 @@ const login = async () => {
 
   try {
     authPinia.login({ username: username.value, password: password.value }, () => {
-      message.success('Успешный вход!')
+      message.success('Успешный вход!!!')
       router.push('/')
     })
   } catch {
@@ -61,10 +61,10 @@ const login = async () => {
     <div class="w-full max-w-md bg-white p-8 rounded-xl shadow-lg">
       <!-- Logo -->
       <div class="flex flex-col items-center mb-6">
-        <img src="@/assets/img/logo.svg" alt="logo" />
+        <img class="h-24" src="@/assets/img/logos.svg" alt="logo" />
       </div>
 
-      <p class="text-2xl mb-8 text-left border-b-2 border-black/10 pb-3">Вход в AvtoTok</p>
+      <p class="text-2xl mb-8 border-b-2 border-black/10 pb-3 text-center">Вход в ProVision</p>
 
       <!-- Form -->
       <form @submit.prevent="login" class="space-y-6">
@@ -89,7 +89,7 @@ const login = async () => {
             class="absolute left-4 transition-all cursor-auto"
             :class="usernameLabelClass"
           >
-            Номер телефона
+            Логин
           </label>
 
           <!-- Xato xabari -->
@@ -130,10 +130,6 @@ const login = async () => {
               {{ errors.password }}
             </p>
           </transition>
-        </div>
-
-        <div class="flex justify-between flex-col gap-4 text-sm">
-          <a href="#" class="text-blue-500 hover:underline">Забыли пароль?</a>
         </div>
 
         <a-button

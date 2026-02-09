@@ -64,6 +64,7 @@ function createAxiosResponseInterceptor() {
                description: "Taqiqlangan",
                duration: 3,
             });
+            Clear()
             return Promise.reject(error)
          }
          if (error.response.status == 404) {

@@ -12,11 +12,11 @@ const useLocations = defineStore('locations', {
       async getLocations(search = '', page = 0, size = 10) {
          try {
             const { data } = await api({
-               url: '/api/v1/location/search',
+               url: '/api/v1/locations',
                method: 'GET',
                params: { search, page, size }
             })
-            this.locations = data.content || []
+            this.locations = data || []
             this.total = data.totalElements
          } catch (error: any) {
             notification.error({
@@ -28,7 +28,7 @@ const useLocations = defineStore('locations', {
       async createLocation(formData: any) {
          try {
             await api({
-               url: `/api/v1/location`,
+               url: `/api/v1/locations`,
                method: 'POST',
                data: { ...formData }
             })
@@ -43,7 +43,7 @@ const useLocations = defineStore('locations', {
       async updateLocation(formData: any) {
          try {
             await api({
-               url: `/api/v1/location?locationId=${formData.id}`,
+               url: `/api/v1/locations`,
                method: 'PUT',
                data: { ...formData }
             })

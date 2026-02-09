@@ -13,14 +13,16 @@ const useAuth = defineStore('auth', {
       login(data, callback) {
          console.log(data);
          api({
-            url: 'api/v1/auth/public/login/simple',
+            url: '/api/v1/auth/login',
             method: 'POST',
             data: {
                ...data
             }
          })
             .then(({ data }) => {
-               _token.value = data.token
+               console.log(data);
+
+               _token.value = data.tokenResponse?.token
                callback()
             })
             .catch((error) => {
