@@ -70,10 +70,10 @@
               {{ cam.enabled ? 'O‘chirish' : 'Yoqish' }}
             </a-button>
 
-            <a-button size="small" @click="doCheck(cam)" :loading="isPending(cam.id, 'check')">
+            <!-- <a-button size="small" @click="doCheck(cam)" :loading="isPending(cam.id, 'check')"> 
               Tekshir
             </a-button>
-
+-->
             <a-button
               size="small"
               @click="confirmToggleAnalytics(cam)"
@@ -339,7 +339,7 @@ const CODEC_CANDIDATES = [
 function buildDocPayload(_cam: Camera) {
   return {
     videodata: {
-      id: '3d9cce08-9e80-4cf2-8797-2bd60811588f',
+      id: _cam.idInVisionLabs,
       idQuery: 'e06ad16f-9efe-4373-8f0a-00d5e1b1404e',
       live: true,
       merge_frames: 1,
